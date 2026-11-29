@@ -5,6 +5,7 @@ import cors from "cors";
 import authRoutes from "./routes/authRoutes";
 import attemptRoutes from "./routes/attemptRoutes";
 import progressRoutes from "./routes/progressRoutes";
+import examRoutes from "./routes/examRoutes";
 import adminRoutes from "./routes/adminRoutes";
 
 if (!process.env.JWT_SECRET) {
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/attempts", attemptRoutes);
 app.use("/api/progress", progressRoutes);
+app.use("/api/exams", examRoutes);
 app.use("/api/admin", adminRoutes);
 
 app.get("/health", (_req, res) => {

@@ -85,7 +85,7 @@ function DangerZone({ onProgressReset }: { onProgressReset?: () => void }) {
           <div>
             <p className="font-semibold text-black dark:text-white">Borrar progreso</p>
             <p className="text-sm text-black/60 dark:text-white/60">
-              Reinicia tus intentos y letras completadas. Tu cuenta se conserva.
+                Reinicia tus intentos, letras completadas y exámenes. Tu cuenta se conserva.
             </p>
           </div>
           {!confirmingReset && (

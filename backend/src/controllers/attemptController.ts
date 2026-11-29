@@ -44,7 +44,7 @@ export async function createAttempt(req: AuthRequest, res: Response) {
 }
 
 //Aciertos en el modo prueba que se necesitan para dar una letra por completada
-const CORRECT_TO_COMPLETE = 1;
+export const CORRECT_TO_COMPLETE = 1;
 
 //Progreso del usuario, calculado al momento sobre attempts / GET /api/progress
 export async function getProgress(req: AuthRequest, res: Response) {

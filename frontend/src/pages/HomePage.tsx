@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import LetterGrid from '../components/LetterGrid'
 import { API_URL } from '../config'
+import { useExams } from '../hooks/useExams'
+import CompletedBadge from '../components/CompletedBadge'
 
 interface User {
   id: number
@@ -49,11 +51,14 @@ function HomePage() {
   }, [navigate])
 
   const firstName = user?.name.split(' ')[0]
+    // true si ya aprobó los 3 exámenes
+  const exams = useExams()
+  const allExamsPassed = exams !== null && exams.every((exam) => exam.passed)
 
   return (
     <AppLayout userName={user ? `${user.name} ${user.last_name}`.trim() : undefined} isAdmin={user?.role === 'admin'}>
       {/* Bienvenida */}
-      <section className="rounded-3xl bg-primary p-8 text-white shadow-2xl shadow-primary/20 dark:bg-primary/25 sm:p-10">
+      <section className="relative rounded-3xl bg-primary p-8 text-white shadow-2xl shadow-primary/20 dark:bg-primary/25 sm:p-10">
         <div className="mb-6 h-1.5 w-16 rounded-full bg-contrast" />
         <h1 className="text-3xl font-extrabold sm:text-4xl">
           ¡Hola{firstName ? `, ${firstName}` : ''}! 👋
@@ -61,6 +66,7 @@ function HomePage() {
         <p className="mt-3 max-w-xl text-lg opacity-90">
           Sigue aprendiendo el abecedario de la Lengua de Señas Mexicana.
         </p>
+        {allExamsPassed && <CompletedBadge label="★ Curso completado" />}
       </section>
 
       {/* Cómo funciona */}

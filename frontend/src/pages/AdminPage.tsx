@@ -2,17 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import { API_URL } from '../config'
-
-interface AdminUser {
-  id: number
-  name: string
-  last_name: string
-  email: string
-  role: 'user' | 'admin'
-  blocked_at: string | null
-  created_at: string
-  attempts: number
-}
+import CreateUserForm, { type AdminUser } from '../components/CreateUserForm'
 
 function AdminPage() {
   // checking: preguntando al backend · allowed: es admin · denied: no es admin o no hay sesión
@@ -135,6 +125,16 @@ function AdminPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar por nombre o correo"
                 className="w-full rounded-xl border border-secondary/40 px-4 py-2 sm:w-72"
+              />
+            </div>
+
+                        {/* Crear cuenta: la nueva aparece al inicio de la tabla */}
+            <div className="mt-4">
+              <CreateUserForm
+                onCreated={(user) => {
+                  setUsers((previous) => [user, ...previous])
+                  setMessage(`✓ Se creó la cuenta de ${user.email}.`)
+                }}
               />
             </div>
 

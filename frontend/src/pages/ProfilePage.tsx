@@ -6,6 +6,10 @@ import { API_URL } from '../config'
 import DangerZone from '../components/DangerZone'
 import { useProgress } from '../hooks/useProgress'
 import { letters } from '../data/letters'
+import { useExams } from '../hooks/useExams'
+import ExamStars from '../components/ExamStars'
+import ExamsSection from '../components/ExamsSection'
+import CompletedBadge from '../components/CompletedBadge'
 
 interface User {
   id: number
@@ -36,6 +40,10 @@ function ProfilePage() {
     // Progreso del modo prueba (null mientras carga). Al cambiar progressKey se vuelve a pedir
   const [progressKey, setProgressKey] = useState(0)
   const progress = useProgress(progressKey)
+    // Estado de los 3 exámenes (también se vuelve a pedir al borrar el progreso)
+  const exams = useExams(progressKey)
+    // true si ya aprobó los 3 exámenes (las 3 estrellas)
+  const allExamsPassed = exams !== null && exams.every((exam) => exam.passed)
 
   useEffect(() => {
     async function loadUser() {
@@ -106,11 +114,17 @@ function ProfilePage() {
                 <h1 className="text-3xl font-extrabold">{fullName}</h1>
                 <p className="mt-1 opacity-90">{user.email}</p>
                 <p className="mt-1 text-sm opacity-75">Miembro desde {memberSince}</p>
+                {allExamsPassed && <CompletedBadge />}
+              </div>
+              
+              {/* Estrellas de los exámenes, a la derecha del nombre */}
+              <div className="sm:ml-auto">
+                <ExamStars exams={exams} />
               </div>
             </div>
           </section>
 
-          {/* Progreso (pendiente de la Fase 6) */}
+          {/* Progreso */}
           <section className="mt-10">
             <h2 className="text-2xl font-extrabold text-black dark:text-white">Tu progreso</h2>
 
@@ -139,6 +153,7 @@ function ProfilePage() {
               )}
             </div>
           </section>
+                    <ExamsSection exams={exams} />
          <DangerZone onProgressReset={() => setProgressKey((previous) => previous + 1)} />
         </>
       )}
