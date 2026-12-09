@@ -2,6 +2,8 @@ import { Response } from "express";
 import { z } from "zod";
 import { pool } from "../config/db";
 import { AuthRequest } from "../middlewares/authMiddleware";
+import bcrypt from "bcrypt";
+import { emailSchema, nameSchema } from "./authController";
 
 //Lista de usuarios con su numero de intentos / GET /api/admin/users
 export async function listUsers(_req: AuthRequest, res: Response) {
@@ -114,4 +116,43 @@ export async function deleteUser(req: AuthRequest, res: Response) {
   }
 
   res.status(204).send();
+}
+
+//Crear una cuenta desde el panel / POST /api/admin/users
+//Mismas reglas que el registro, mas el rol (por defecto 'user')
+const createUserSchema = z.object({
+  name: nameSchema,
+  last_name: nameSchema,
+  email: emailSchema,
+  password: z.string().min(6).max(72),
+  role: z.enum(["user", "admin"]).default("user"),
+});
+
+export async function createUser(req: AuthRequest, res: Response) {
+  const parseResult = createUserSchema.safeParse(req.body);
+
+  if (!parseResult.success) {
+    return res.status(400).json({ error: "Datos inválidos", details: parseResult.error.issues });
+  }
+
+  const { name, last_name, email, password, role } = parseResult.data;
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  try {
+    //Regresa los mismos campos que listUsers para agregarla directo a la tabla del panel
+    const result = await pool.query(
+      `INSERT INTO users (name, last_name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, last_name, email, role, blocked_at, created_at, 0 AS attempts`,
+      [name, last_name, email, passwordHash, role]
+    );
+
+    res.status(201).json({ user: result.rows[0] });
+  } catch (error) {
+    //23505 = correo duplicado (UNIQUE en email)
+    if (error instanceof Error && "code" in error && error.code === "23505") {
+      return res.status(409).json({ error: "Ya existe un usuario con ese correo" });
+    }
+    throw error;
+  }
 }

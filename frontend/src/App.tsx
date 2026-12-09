@@ -12,6 +12,7 @@ import TrainMotionPage from './pages/TrainMotionPage'
 import AttemptPage from './pages/AttemptPage'
 import CaptureMotionPage from './pages/CaptureMotionPage'
 import AdminPage from './pages/AdminPage'
+import ExamPage from './pages/ExamPage'
 
 function App() {
   return (
@@ -57,6 +58,15 @@ function App() {
         element={
           <ProtectedRoute>
             <AttemptPage />
+          </ProtectedRoute>
+        }
+      />
+            {/* Exámenes: /examen/static, /examen/motion, /examen/general */}
+      <Route
+        path="/examen/:type"
+        element={
+          <ProtectedRoute>
+            <ExamPage />
           </ProtectedRoute>
         }
       />

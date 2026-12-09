@@ -6,9 +6,9 @@ import { generateToken } from "../utils/jwt";
 import { AuthRequest } from "../middlewares/authMiddleware";
 
 //Schemas reutilizables para normalizar datos.....................
-const emailSchema = z.string().trim().toLowerCase().email().max(150);
+export const emailSchema = z.string().trim().toLowerCase().email().max(150);
 
-const nameSchema = z
+export const nameSchema = z
   .string()
   .trim()
   .min(2)
