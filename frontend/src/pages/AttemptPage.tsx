@@ -4,6 +4,9 @@ import AppLayout from '../components/AppLayout'
 import CameraView from '../components/CameraView'
 import { letters } from '../data/letters'
 import { API_URL } from '../config'
+import { speak } from '../utils/speech'
+import LetterPicker from '../components/LetterPicker'
+import confetti from 'canvas-confetti'
 
 const COUNTDOWN_S = 3 // Cuenta antes de empezar
 const TIME_LIMIT_S = 6 // Tiempo para lograr la seña
@@ -29,6 +32,16 @@ function AttemptPage() {
   const correctCount = history.filter((item) => item.isCorrect).length
     // true si el último intento no se pudo guardar en el servidor
   const [saveError, setSaveError] = useState(false)
+  
+  // Al cambiar de letra (misma pantalla, otra dirección) se reinicia la sesión.
+  // Se hace durante el render, como recomienda React para "reiniciar estado cuando cambia un valor"
+  const [shownLetter, setShownLetter] = useState(letter)
+  if (letter !== shownLetter) {
+    setShownLetter(letter)
+    setHistory([])
+    setPhase('idle')
+    setSaveError(false)
+  }
 
   function start() {
     setCount(COUNTDOWN_S)
@@ -57,11 +70,24 @@ function AttemptPage() {
     }
   }
 
-  // Termina el intento (acierto o tiempo agotado)
+    // Termina el intento (acierto o tiempo agotado)
   function finish(result: AttemptResult) {
     setHistory((previous) => [...previous, result])
     setPhase('done')
+    // Lo dice en voz alta
+    speak(result.isCorrect ? '¡Correcto!' : 'Se acabó el tiempo')
     saveAttempt(result)
+
+    // Confeti solo al acertar, desde donde sale "¡Correcto!"
+    if (result.isCorrect) {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { x: 0.4, y: 0.55 },
+        colors: ['#7A4E2D', '#A7876F', '#6B8F71'],
+        disableForReducedMotion: true,
+      })
+    }
   }
 
   // useEffectEvent: permite llamar a finish desde el efecto
@@ -197,6 +223,13 @@ function AttemptPage() {
             </p>
           </div>
 
+          {/* Desactivado durante la cuenta y el tiempo, para no cambiar a la mitad de un intento */}
+          <LetterPicker
+            current={currentLetter.letter}
+            basePath="/intento"
+            disabled={phase === 'countdown' || phase === 'active'}
+          />
+          
           <div className="grid grid-cols-2 gap-4 border-t border-secondary/30 pt-5">
             <div>
               <p className="text-4xl font-extrabold text-primary">{history.length}</p>

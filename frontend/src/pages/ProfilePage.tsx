@@ -10,6 +10,7 @@ import { useExams } from '../hooks/useExams'
 import ExamStars from '../components/ExamStars'
 import ExamsSection from '../components/ExamsSection'
 import CompletedBadge from '../components/CompletedBadge'
+import EditNameForm from '../components/EditNameForm'
 
 interface User {
   id: number
@@ -36,6 +37,7 @@ function ProfilePage() {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState('')
+    const [isEditingName, setIsEditingName] = useState(false)
     // Progreso del modo prueba (null mientras carga)
     // Progreso del modo prueba (null mientras carga). Al cambiar progressKey se vuelve a pedir
   const [progressKey, setProgressKey] = useState(0)
@@ -111,7 +113,42 @@ function ProfilePage() {
 
               <div className="text-center sm:text-left">
                 <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-contrast sm:mx-0" />
-                <h1 className="text-3xl font-extrabold">{fullName}</h1>
+                                <div className="flex items-center justify-center gap-2 sm:justify-start">
+                  <h1 className="text-3xl font-extrabold">{fullName}</h1>
+                                    <button
+                    type="button"
+                    onClick={() => setIsEditingName(!isEditingName)}
+                    aria-label="Editar nombre"
+                    aria-expanded={isEditingName}
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl opacity-70 transition hover:bg-white/15 hover:opacity-100 active:scale-90"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z" />
+                      <path d="m15 5 4 4" />
+                    </svg>
+                  </button>
+                </div>
+
+                {isEditingName && (
+                  <EditNameForm
+                    name={user.name}
+                    lastName={user.last_name}
+                    onCancel={() => setIsEditingName(false)}
+                    onSaved={(name, lastName) => {
+                      setUser({ ...user, name, last_name: lastName })
+                      setIsEditingName(false)
+                    }}
+                  />
+                )}
                 <p className="mt-1 opacity-90">{user.email}</p>
                 <p className="mt-1 text-sm opacity-75">Miembro desde {memberSince}</p>
                 {allExamsPassed && <CompletedBadge />}

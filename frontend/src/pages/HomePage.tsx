@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import LetterGrid from '../components/LetterGrid'
 import { API_URL } from '../config'
 import { useExams } from '../hooks/useExams'
 import CompletedBadge from '../components/CompletedBadge'
+import { useProgress } from '../hooks/useProgress'
+import { letters } from '../data/letters'
 
 interface User {
   id: number
@@ -54,6 +56,11 @@ function HomePage() {
     // true si ya aprobó los 3 exámenes
   const exams = useExams()
   const allExamsPassed = exams !== null && exams.every((exam) => exam.passed)
+    // Primera letra (en orden del abecedario) que aún no completa
+  const progress = useProgress()
+  const completedIds = new Set(progress?.completed_letter_ids ?? [])
+  const nextLetter = progress ? letters.find((item) => !completedIds.has(item.id)) : undefined
+  const hasStarted = completedIds.size > 0
 
   return (
     <AppLayout userName={user ? `${user.name} ${user.last_name}`.trim() : undefined} isAdmin={user?.role === 'admin'}>
@@ -66,6 +73,22 @@ function HomePage() {
         <p className="mt-3 max-w-xl text-lg opacity-90">
           Sigue aprendiendo el abecedario de la Lengua de Señas Mexicana.
         </p>
+                {nextLetter && (
+          <div className="mt-6">
+            {/* El texto solo aparece si ya completó al menos una letra */}
+            {hasStarted && (
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wide opacity-80">
+                Continúa donde te quedaste
+              </p>
+            )}
+            <Link
+              to={`/practice/${nextLetter.letter}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-contrast px-5 py-3 font-bold text-black shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-contrast/40 active:scale-95"
+            >
+              {hasStarted ? 'Continuar' : 'Empezar'} con la {nextLetter.letter} →
+            </Link>
+          </div>
+        )}
         {allExamsPassed && <CompletedBadge label="★ Curso completado" />}
       </section>
 

@@ -1,7 +1,23 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, type ReactNode } from 'react'
+import { applyTheme, getTheme } from '../utils/theme'
 import logo from '../assets/LOGO-SIPDA.png'
 
 function AuthLayout({ children }: { children: ReactNode }) {
+        // En login y registro siempre se usa el tema del sistema (sin cambiar lo que el usuario eligió)
+    useLayoutEffect(() => {
+        applyTheme('system')
+
+        // Si el sistema cambia de claro a oscuro mientras está aquí, la pantalla lo sigue
+        const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+        const handleChange = () => applyTheme('system')
+        darkQuery.addEventListener('change', handleChange)
+
+        // Al salir (por ejemplo, al iniciar sesión) regresa al tema elegido
+        return () => {
+            darkQuery.removeEventListener('change', handleChange)
+            applyTheme(getTheme())
+        }
+    }, [])
     return (
         <div className="flex min-h-screen dark:bg-primary/50">
             <aside className="hidden flex-1 flex-col items-center justify-center bg-primary p-12 text-white dark:bg-primary/25 lg:flex">

@@ -7,6 +7,7 @@ import { useSignModel } from '../hooks/useSignModel'
 import { useMotionModel } from '../hooks/useMotionModel'
 import { letters } from '../data/letters'
 import { addFrame, buildSequence, type Frame } from '../utils/sequence'
+import { speak } from '../utils/speech'
 
 // Cuánto tiempo hay que sostener la seña y con qué confianza mínima
 const HOLD_MS = 1000
@@ -91,7 +92,11 @@ function CameraView({ onLandmarks, targetLetter, active = true, onSuccess }: Cam
 
       // Si el padre quiere el resultado, se lo manda; si no, muestra el ¡Correcto! de aquí
       if (onSuccessRef.current) onSuccessRef.current(average)
-      else setSuccess(true)
+            else {
+        // Modo práctica: muestra y dice "¡Correcto!"
+        setSuccess(true)
+        speak('¡Correcto!')
+      }
     }
   }, [landmarks, isMatch, success, active, confidence])
 
@@ -140,7 +145,11 @@ function CameraView({ onLandmarks, targetLetter, active = true, onSuccess }: Cam
       motionHits.current = []
 
       if (onSuccessRef.current) onSuccessRef.current(average)
-      else setSuccess(true)
+            else {
+        // Modo práctica: muestra y dice "¡Correcto!"
+        setSuccess(true)
+        speak('¡Correcto!')
+      }
     }
   })
 
@@ -148,6 +157,21 @@ function CameraView({ onLandmarks, targetLetter, active = true, onSuccess }: Cam
   useEffect(() => {
     checkMotion()
   }, [landmarks, active])
+
+    // Al cambiar de letra: borra el "¡Correcto!" anterior (durante el render, patrón de React)
+  const [shownTarget, setShownTarget] = useState(targetLetter)
+  if (targetLetter !== shownTarget) {
+    setShownTarget(targetLetter)
+    setSuccess(false)
+    setHoldProgress(0)
+  }
+  // ...y vacía lo que se iba acumulando de la letra anterior
+  useEffect(() => {
+    holdStart.current = null
+    holdConfidences.current = []
+    motionFrames.current = []
+    motionHits.current = []
+  }, [targetLetter])
 
   function retry() {
     holdStart.current = null
