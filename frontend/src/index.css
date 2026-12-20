@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* dark: se activa cuando <html> tiene la clase "dark" (antes dependía solo del sistema) */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary: #7A4E2D;
@@ -45,12 +47,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: #D2A679;
-    --color-secondary: #A7876F;
-    --color-contrast: #9DBFA2;
-  }
+  color-scheme: light;
 }
 
-:root {
-  color-scheme: light dark;
-}
+/* Colores del modo oscuro: se usan cuando <html> tiene la clase "dark" */
+:root.dark {
+  --color-primary: #D2A679;
+  --color-secondary: #A7876F;
+  --color-contrast: #9DBFA2;
+  color-scheme: dark;
+}}

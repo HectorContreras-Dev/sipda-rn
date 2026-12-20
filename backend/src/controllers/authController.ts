@@ -134,6 +134,36 @@ export async function me(req: AuthRequest, res: Response) {
   res.status(200).json({ user: result.rows[0] });
 }
 
+//Controlador para editar nombre y apellidos / PATCH ME....................
+
+//Reutiliza nameSchema: mismas reglas que en el registro
+const updateMeSchema = z.object({
+  name: nameSchema,
+  last_name: nameSchema,
+});
+
+export async function updateMe(req: AuthRequest, res: Response) {
+  const parseResult = updateMeSchema.safeParse(req.body);
+
+  if (!parseResult.success) {
+    return res.status(400).json({ error: "Escribe tu nombre y apellidos (mínimo 2 letras cada uno)" });
+  }
+
+  const { name, last_name } = parseResult.data;
+
+  //RETURNING regresa el usuario ya actualizado, con los mismos campos que /me
+  const result = await pool.query(
+    "UPDATE users SET name = $1, last_name = $2 WHERE id = $3 RETURNING id, name, last_name, email, role, created_at",
+    [name, last_name, req.userId]
+  );
+
+  if (result.rows.length === 0) {
+    return res.status(404).json({ error: "Usuario no encontrado" });
+  }
+
+  res.status(200).json({ user: result.rows[0] });
+}
+
 //Controlador para eliminar la cuenta del usuario autenticado / DELETE ME....
 
 //Se pide la contraseña para confirmar que es el dueño de la cuenta

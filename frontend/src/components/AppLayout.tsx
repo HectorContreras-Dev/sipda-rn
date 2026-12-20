@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import logo from '../assets/LOGO-SIPDA.png'
+import SettingsMenu from './SettingsMenu'
+import LogoutModal from './LogoutModal'
 
 // fullScreen: para la práctica con cámara. Más ancho y, en pantallas grandes,
 // la página mide exactamente el alto de la ventana (sin scroll)
@@ -10,6 +12,8 @@ function AppLayout({ children, userName, fullScreen = false, isAdmin = false }: 
   const nameParts = userName?.split(' ') ?? []
   const firstName = nameParts[0]
   const restOfName = nameParts.slice(1).join(' ')
+  // Muestra la alerta de confirmación antes de cerrar sesión
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
   function handleLogout() {
     localStorage.removeItem('token')
     navigate('/login', { replace: true })
@@ -52,9 +56,10 @@ function AppLayout({ children, userName, fullScreen = false, isAdmin = false }: 
             >
               Perfil
             </Link>
+            <SettingsMenu />
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setConfirmingLogout(true)}
               className="cursor-pointer rounded-xl border-2 border-primary px-4 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-white dark:hover:text-black"
             >
               Cerrar sesión
@@ -79,6 +84,10 @@ function AppLayout({ children, userName, fullScreen = false, isAdmin = false }: 
       >
         © 2026 SIPDA-RN. Todos los derechos reservados.
       </footer>
+
+      {confirmingLogout && (
+        <LogoutModal onConfirm={handleLogout} onCancel={() => setConfirmingLogout(false)} />
+      )}
     </div>
   )
 }
